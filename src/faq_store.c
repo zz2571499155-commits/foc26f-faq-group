@@ -107,6 +107,34 @@ static char *path_with_suffix(const char *path, const char *suffix)
     return result;
 }
 
+/* A failed save may leave the old data in .bak. Restore it before reading. */
+static FAQStatus recover_backup(const char *path)
+{
+    char *backup = path_with_suffix(path, ".bak");
+    FILE *file;
+    int result;
+
+    if (backup == NULL) {
+        return FAQ_NO_MEMORY;
+    }
+    file = fopen(backup, "r");
+    if (file == NULL) {
+        free(backup);
+        return FAQ_OK;
+    }
+    fclose(file);
+
+    file = fopen(path, "r");
+    if (file != NULL) {
+        fclose(file);
+        result = remove(backup); /* A completed save left an old backup. */
+    } else {
+        result = rename(backup, path); /* The old file needs restoring. */
+    }
+    free(backup);
+    return result == 0 ? FAQ_OK : FAQ_FILE_ERROR;
+}
+
 /* Returns 1 for a line, 0 for EOF, and -1 for an I/O or length error. */
 static int read_line(FILE *file, char *line, size_t size)
 {
@@ -155,6 +183,11 @@ FAQStatus faq_load(const char *directory, const char *category, FAQList *list)
     path = category_path(directory, category);
     if (path == NULL) {
         return FAQ_NO_MEMORY;
+    }
+    status = recover_backup(path);
+    if (status != FAQ_OK) {
+        free(path);
+        return status;
     }
     file = fopen(path, "r");
     free(path);
@@ -234,6 +267,10 @@ FAQStatus faq_save(const char *directory, const char *category,
         status = FAQ_NO_MEMORY;
         goto cleanup;
     }
+    status = recover_backup(path);
+    if (status != FAQ_OK) {
+        goto cleanup;
+    }
     file = fopen(temporary, "w");
     if (file == NULL) {
         status = FAQ_FILE_ERROR;
@@ -261,13 +298,6 @@ FAQStatus faq_save(const char *directory, const char *category,
         fclose(file);
     }
     if (old_file_exists) {
-        file = fopen(backup, "r");
-        if (file != NULL) {
-            fclose(file);
-            status = FAQ_FILE_ERROR; /* Do not overwrite a backup from a prior failure. */
-            remove(temporary);
-            goto cleanup;
-        }
         if (rename(path, backup) != 0) {
             status = FAQ_FILE_ERROR;
             remove(temporary);
