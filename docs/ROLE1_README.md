@@ -27,12 +27,13 @@
 
 ## 演示运行
 
-先建立一个空的 `data` 文件夹。使用 GCC 时，在仓库根目录运行：
+使用 GCC 时，在仓库根目录的 PowerShell 中运行：
 
 ```text
+mkdir data
 gcc -std=c11 -Wall -Wextra -pedantic -Isrc src/faq_store.c examples/role1_demo.c -o role1_demo.exe
-role1_demo.exe add data "Transportation" "Where is the bus stop?" "Near the gate."
-role1_demo.exe list data "Transportation"
+.\role1_demo.exe add data "Transportation" "Where is the bus stop?" "Near the gate."
+.\role1_demo.exe list data "Transportation"
 ```
 
 运行后查看 `data/Transportation.txt`。再次执行 `list`，确认程序重启后仍能读到问答。再往同一类加一条并检查顺序。
