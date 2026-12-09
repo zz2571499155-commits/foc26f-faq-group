@@ -233,16 +233,73 @@ FAQStatus faq_load(const char *directory, const char *category, FAQList *list)
     return status;
 }
 
+static FAQStatus write_temporary_file(const char *temporary,
+                                      const FAQList *list)
+{
+    FILE *file;
+    size_t index;
+    FAQStatus status = FAQ_OK;
+
+    file = fopen(temporary, "w");
+    if (file == NULL) {
+        return FAQ_FILE_ERROR;
+    }
+    for (index = 0; index < list->count; index++) {
+        if (fprintf(file, "Q: %s\nA: %s\n",
+                    list->items[index].question,
+                    list->items[index].answer) < 0) {
+            status = FAQ_FILE_ERROR;
+            break;
+        }
+    }
+    if (fclose(file) != 0) {
+        status = FAQ_FILE_ERROR;
+    }
+    if (status != FAQ_OK) {
+        remove(temporary);
+    }
+    return status;
+}
+
+static FAQStatus replace_category_file(const char *path,
+                                       const char *temporary,
+                                       const char *backup)
+{
+    FILE *file;
+    int old_file_exists;
+
+    file = fopen(path, "r");
+    old_file_exists = file != NULL;
+    if (file != NULL) {
+        fclose(file);
+    }
+    if (old_file_exists) {
+        if (rename(path, backup) != 0) {
+            remove(temporary);
+            return FAQ_FILE_ERROR;
+        }
+    }
+    if (rename(temporary, path) != 0) {
+        if (old_file_exists) {
+            rename(backup, path);
+        }
+        remove(temporary);
+        return FAQ_FILE_ERROR;
+    }
+    if (old_file_exists) {
+        remove(backup);
+    }
+    return FAQ_OK;
+}
+
 FAQStatus faq_save(const char *directory, const char *category,
                    const FAQList *list)
 {
     char *path;
     char *temporary;
     char *backup;
-    FILE *file;
     size_t index;
-    int old_file_exists;
-    FAQStatus status = FAQ_OK;
+    FAQStatus status;
 
     if (faq_category_index(category) < 0) {
         return FAQ_INVALID_CATEGORY;
@@ -264,59 +321,20 @@ FAQStatus faq_save(const char *directory, const char *category,
     temporary = path_with_suffix(path, ".tmp");
     backup = path_with_suffix(path, ".bak");
     if (temporary == NULL || backup == NULL) {
-        status = FAQ_NO_MEMORY;
-        goto cleanup;
+        free(backup);
+        free(temporary);
+        free(path);
+        return FAQ_NO_MEMORY;
     }
+
     status = recover_backup(path);
-    if (status != FAQ_OK) {
-        goto cleanup;
+    if (status == FAQ_OK) {
+        status = write_temporary_file(temporary, list);
     }
-    file = fopen(temporary, "w");
-    if (file == NULL) {
-        status = FAQ_FILE_ERROR;
-        goto cleanup;
-    }
-    for (index = 0; index < list->count; index++) {
-        if (fprintf(file, "Q: %s\nA: %s\n",
-                    list->items[index].question,
-                    list->items[index].answer) < 0) {
-            status = FAQ_FILE_ERROR;
-            break;
-        }
-    }
-    if (fclose(file) != 0) {
-        status = FAQ_FILE_ERROR;
-    }
-    if (status != FAQ_OK) {
-        remove(temporary);
-        goto cleanup;
+    if (status == FAQ_OK) {
+        status = replace_category_file(path, temporary, backup);
     }
 
-    file = fopen(path, "r");
-    old_file_exists = file != NULL;
-    if (file != NULL) {
-        fclose(file);
-    }
-    if (old_file_exists) {
-        if (rename(path, backup) != 0) {
-            status = FAQ_FILE_ERROR;
-            remove(temporary);
-            goto cleanup;
-        }
-    }
-    if (rename(temporary, path) != 0) {
-        if (old_file_exists) {
-            rename(backup, path);
-        }
-        status = FAQ_FILE_ERROR;
-        remove(temporary);
-        goto cleanup;
-    }
-    if (old_file_exists) {
-        remove(backup);
-    }
-
-cleanup:
     free(backup);
     free(temporary);
     free(path);
