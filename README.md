@@ -62,3 +62,15 @@
 5. 所提交的正式 C 程序能够成功编译。演示和测试文件有独立的 `main`，不要与正式程序一起放入提交包造成重复入口。
 
 通知强调，检查点 1 未通过会使项目得 0 分。课程另提醒：代码使用 `goto` 也会得 0 分。**检查点 2** 严格比较 [操作样例](docs/project26F_sample.md) 的输入输出布局，包括菜单、提示、装饰线和空行。项目截止时间仍为 2026 年 12 月 14 日 10:00（北京时间）。
+
+## 四个模块的集成版本
+
+正式入口是 `integration/main.c`，调用 `src/inquirer.h` 和 `src/faq_editor.h` 中的接口；数据读写由 `src/faq_store.c` 提供。`integration/faq.h` 的旧接口与三个模块不兼容，已移除。演示程序与编辑模块测试程序各有自己的 `main`，不要与正式程序一起编译。
+
+在仓库根目录编译正式程序：
+
+```text
+gcc -std=c11 -Wall -Wextra -Werror -pedantic -Isrc integration/main.c src/faq_store.c src/faq_editor.c src/inquirer.c -o faq.exe
+```
+
+运行前把课程提供的 `password.txt` 和导入示例 `.txt` 放在程序运行目录。提交 ZIP 中把上述四个 `.c`、使用到的三个 `.h` 放在 ZIP 根目录；再放入五个阶段 ZIP、填写好的贡献表及运行数据。组内已从空数据运行新增、导入、修改、删除，生成与样例五个节点一致的类别文件，并用最终包重新解压编译。检查点 2 仍需以 Autolab 的实际比对结果为准。
