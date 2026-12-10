@@ -1,6 +1,6 @@
 /*
  Name: faq_editor.c
- Author: AI-assisted draft for Zhirui PENG
+ Author: Zhirui PENG
  Version: 1.0
  Copyright: 2026 FAQ project contributors
  Description: Import and edit FAQ records using the shared storage interface.

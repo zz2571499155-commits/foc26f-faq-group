@@ -17,10 +17,7 @@ static int read_choice(void)
 
 static void menu(const char *name)
 {
-    static int first = 1;
-    if (!first) printf("\n");
-    printf("====================\n%s\n====================\n", name);
-    first = 0;
+    printf("\n====================\n%s\n====================\n", name);
 }
 
 static int password_correct(void)
