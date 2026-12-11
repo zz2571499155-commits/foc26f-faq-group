@@ -451,6 +451,7 @@ static int search_menu(
         fflush(stdout);
 
         line_status = read_line(input, sizeof(input));
+        putchar('\n');
 
         if (line_status == 0)
             return FAQ_INQUIRER_EXIT;
