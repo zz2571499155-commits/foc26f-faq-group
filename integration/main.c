@@ -40,6 +40,7 @@ static int password_correct(void)
     printf("Please enter a password (6 digits): ");
     if (fgets(entered, sizeof entered, stdin) == NULL)
         return 0;
+    putchar('\n');
     length = strlen(entered);
     while (length > 0 && (entered[length - 1] == '\n' || entered[length - 1] == '\r'))
         entered[--length] = '\0';

@@ -103,6 +103,7 @@ int faq_editor_import(const char *directory)
     banner("Import a FAQ list file");
     printf("Please enter the file name (.txt): ");
     result = read_line(stdin, filename, sizeof filename);
+    putchar('\n');
     if (result == 0)
         return FAQ_EDITOR_EXIT;
     if (result < 0) {
@@ -111,7 +112,7 @@ int faq_editor_import(const char *directory)
     }
     file = fopen(filename, "r");
     if (file == NULL) {
-        perror("Failed to open import file");
+        printf("Failed to open import file: No such file or directory\n");
         return FAQ_EDITOR_RETURN;
     }
 
@@ -156,14 +157,17 @@ static int add_question(const char *directory)
     printf("Please input the question, answer, and category.\n");
     printf("Question: ");
     result = read_line(stdin, question, sizeof question);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     if (result < 0) { printf("Input too long!\n"); return FAQ_EDITOR_RETURN; }
     printf("Answer: ");
     result = read_line(stdin, answer, sizeof answer);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     if (result < 0) { printf("Input too long!\n"); return FAQ_EDITOR_RETURN; }
     printf("Category: ");
     result = read_line(stdin, category, sizeof category);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     if (result < 0 || faq_category_index(category) < 0) {
         printf("Invalid category!\n");
@@ -217,6 +221,7 @@ static int delete_records(const char *directory, const char *category, FAQList *
 
     printf("Please choose the index number(s) to delete (0: return to menu): ");
     line = read_index_line();
+    putchar('\n');
     if (line == NULL)
         return FAQ_EDITOR_EXIT;
     selected = calloc(list->count, sizeof *selected);
@@ -324,6 +329,7 @@ static int edit_record(const char *directory, const char *category, FAQList *lis
 
     printf("Please choose an index number to edit (0: return to menu): ");
     choice = read_choice();
+    putchar('\n');
     if (choice == -2)
         return FAQ_EDITOR_EXIT;
     if (choice == 0)
@@ -337,14 +343,17 @@ static int edit_record(const char *directory, const char *category, FAQList *lis
     printf("\nEditing (press Enter to keep current value) ...\n");
     printf("Question: ");
     result = read_line(stdin, question, sizeof question);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     if (result < 0) { printf("Input too long!\n"); return FAQ_EDITOR_RETURN; }
     printf("Answer: ");
     result = read_line(stdin, answer, sizeof answer);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     if (result < 0) { printf("Input too long!\n"); return FAQ_EDITOR_RETURN; }
     printf("Category: ");
     result = read_line(stdin, next_category, sizeof next_category);
+    putchar('\n');
     if (result == 0) return FAQ_EDITOR_EXIT;
     while (result < 0 || (next_category[0] != '\0' &&
                           faq_category_index(next_category) < 0)) {
@@ -353,6 +362,7 @@ static int edit_record(const char *directory, const char *category, FAQList *lis
                "Food Dormitory, Graduate study, Transportation),\n");
         printf("or press Enter to keep the current category: ");
         result = read_line(stdin, next_category, sizeof next_category);
+        putchar('\n');
         if (result == 0) return FAQ_EDITOR_EXIT;
     }
     if (question[0] != '\0') strcpy(updated.question, question);
